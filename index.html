@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <!-- Network is limited to the two hosts that serve the libraries and models. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'unsafe-eval' blob:; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Video KYC Liveness Check</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Video KYC Liveness Check</h1>
+      <p>Confirms a live person is at the camera and compares their face with their ID photo.</p>
+      <p class="warning">This is a prototype, not certified for real banking use.</p>
+      <p class="privacy">🔒 Your photo and video are processed only in this browser. They are never uploaded or stored.</p>
+    </header>
+
+    <section id="modelBox" class="status" role="status">
+      <span id="modelMsg">Loading face models… the first visit can take a minute.</span>
+      <button id="reloadBtn" class="secondary" type="button" hidden>Reload page</button>
+    </section>
+
+    <section class="card" id="step1">
+      <h2><span class="num">1</span> Upload your ID photo</h2>
+      <p>Use a clear, upright, well-lit picture of your ID. Avoid glare.</p>
+      <label class="button" id="idLabel" aria-disabled="true">
+        Choose ID photo
+        <input id="idInput" type="file" accept="image/jpeg,image/png,image/webp" disabled>
+      </label>
+      <canvas id="idPreview" hidden></canvas>
+      <p id="idMsg" class="msg" role="alert"></p>
+    </section>
+
+    <section class="card locked" id="step2">
+      <h2><span class="num">2</span> Allow camera access</h2>
+      <p>Sit facing a light, alone in the frame. Tap below, then choose <b>Allow</b>.</p>
+      <button id="cameraBtn" type="button" disabled>Turn on camera</button>
+      <p id="cameraMsg" class="msg" role="alert"></p>
+    </section>
+
+    <section class="card locked" id="step3">
+      <h2><span class="num">3</span> Do 3 random actions</h2>
+      <p>Follow each instruction within 8 seconds. Look straight at the camera between actions.</p>
+      <div id="stage" hidden>
+        <video id="video" autoplay muted playsinline></video>
+      </div>
+      <div id="prompt" aria-live="assertive" hidden></div>
+      <progress id="timer" max="1" value="1" hidden aria-label="Time left"></progress>
+      <ol id="actionList"></ol>
+      <button id="startBtn" type="button" disabled>Start liveness check</button>
+      <p id="liveMsg" class="msg" role="alert"></p>
+    </section>
+
+    <section class="card locked" id="step4">
+      <h2><span class="num">4</span> Face comparison</h2>
+      <p id="matchMsg">Runs automatically using frames from your live check.</p>
+    </section>
+
+    <section class="card locked" id="step5">
+      <h2><span class="num">5</span> Result</h2>
+      <div id="result" aria-live="polite"><p>No result yet.</p></div>
+    </section>
+
+    <section class="card locked" id="step6">
+      <h2><span class="num">6</span> Audit report</h2>
+      <p>Contains results and measurements only. No photos or face data.</p>
+      <button id="htmlBtn" type="button" disabled>Download report (HTML)</button>
+      <button id="jsonBtn" class="secondary" type="button" disabled>Download data (JSON)</button>
+      <button id="resetBtn" class="secondary" type="button">Start over</button>
+    </section>
+
+    <noscript><p class="warning">Please enable JavaScript to use this page.</p></noscript>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
